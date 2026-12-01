@@ -983,17 +983,33 @@
     const getBasketByPack = (size) => lubeData.filter(x => basketCodes.includes(x[9]) && Math.abs(x[1] - size) < 0.05);
 
     // Free SKU Schemes
-    const mcoCodes = [62123, 62124, 62144, 62135, 62224, 62225, 62235];
-    if (mcoCodes.includes(prodCode) || (upperName.includes('HYPERSPORT') && !upperName.includes('SCOOTER'))) {
-      const freeBoxHtml = renderFreeSkuBox(currentValues, "1 Can Free per 20 Cans");
+    const mcoCodes = [62123, 62124, 62144, 62145, 62224, 62225];
+    if (mcoCodes.includes(prodCode)) {
+      const freeBoxHtml = renderFreeSkuBox(currentValues, "1 Can Free per 10 Cans");
       schemeBox.innerHTML += `
         <div class="scheme-card">
           <div class="scheme-card-title">
             <span>🎁 MCO Flagship Free SKU Offer (SDMS)</span>
-            <span class="scheme-highlight">1 CAN FREE / 20 CANS</span>
+            <span class="scheme-highlight">1 CAN FREE / 10 CANS</span>
           </div>
           <div class="scheme-card-body">
-            Eligible on billing of every 20 cans: <strong>One Can FREE of same grade & pack</strong>. Select under 'Free Scheme' tab in SDMS billing.
+            Eligible on billing of every 10 cans: <strong>One Can FREE of same grade & pack</strong>. Select under 'Free Scheme' tab in SDMS billing.
+            ${freeBoxHtml}
+          </div>
+        </div>`;
+    }
+    
+     const mcoCodes = [62235, 62135];
+    if ((mcoCodes.includes(prodCode)) && packSize = 1.2 || 2.5){
+      const freeBoxHtml = renderFreeSkuBox(currentValues, "1 Can Free per 7 Cans");
+      schemeBox.innerHTML += `
+        <div class="scheme-card">
+          <div class="scheme-card-title">
+            <span>🎁 MCO Flagship Free SKU Offer (SDMS)</span>
+            <span class="scheme-highlight">1 CAN FREE / 7 CANS</span>
+          </div>
+          <div class="scheme-card-body">
+            Eligible on billing of every 7 cans: <strong>One Can FREE of same grade & pack</strong>. Select under 'Free Scheme' tab in SDMS billing.
             ${freeBoxHtml}
           </div>
         </div>`;
