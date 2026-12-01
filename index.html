@@ -330,6 +330,33 @@
       color: #c05621;
     }
 
+    .mpi-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0;
+      font-size: 0.8rem;
+      background: #ffffff;
+    }
+
+    .mpi-table th, .mpi-table td {
+      border: 1px solid #fbd38d;
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .mpi-table th {
+      background-color: #fef3c7;
+      color: #9c4221;
+      font-weight: 700;
+    }
+
+    .mpi-table td.center {
+      text-align: center;
+      font-weight: 700;
+      color: #9c4221;
+    }
+
     .free-sku-box {
       margin-top: 10px;
       background: #ffffff;
@@ -1197,16 +1224,45 @@
         </div>`;
     }
 
-    // 6. Primary Volume & Bazaar RPI Incentives (RO Festival Bonanza Removed)
+    // 6. Amended MPI (Dec'26), QPI & Bazaar RPI Incentives
     schemeBox.innerHTML += `
       <div class="scheme-card">
         <div class="scheme-card-title">
-          <span>🚀 Primary Volume Incentives (Stockist Targets)</span>
-          <span class="scheme-highlight">Stackable</span>
+          <span>🚀 Monthly Primary Incentive (MPI) & QPI (Dec'26)</span>
+          <span class="scheme-highlight">Up to ₹ 2.00 / L (MPI)</span>
         </div>
         <div class="scheme-card-body">
+          <strong>Monthly Primary Incentive (MPI):</strong>
+          <table class="mpi-table">
+            <thead>
+              <tr>
+                <th>S.No</th>
+                <th>Condition</th>
+                <th>Criteria</th>
+                <th>Incentive (₹/L or Kg)</th>
+                <th>Payable On</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="center">A</td>
+                <td>Achievement of Monthly primary sales target</td>
+                <td>—</td>
+                <td class="center">₹ 1.00</td>
+                <td rowspan="2">Primary Sales Volume of <strong>Premium, Aspirational, Silver, Mass &amp; Industrial grades</strong></td>
+              </tr>
+              <tr>
+                <td class="center">B</td>
+                <td>Achievement of Monthly primary sales target</td>
+                <td>Aspirational grades primary sales &ge; <strong>60%</strong> of total Primary sales for Dec’26</td>
+                <td class="center">₹ 1.00</td>
+              </tr>
+            </tbody>
+          </table>
+          <div style="font-size: 0.78rem; color: #7c2d12; margin-bottom: 8px;">
+            <em>• Above MPI incentive will be paid through SAP rebate module.</em>
+          </div>
           <ul style="margin: 4px 0 0 16px;">
-            <li><strong>MPI (Monthly Primary Target):</strong> ₹ 1.00 / L on Primary Volume (Hydrashakti 68 &lt; 30%).</li>
             <li><strong>QPI (Quarterly Consistency Target):</strong> Up to ₹ 2.00 / L (₹ 1.00 Primary + ₹ 1.00 Secondary Target).</li>
           </ul>
         </div>
