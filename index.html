@@ -316,6 +316,8 @@
       margin-bottom: 4px;
       display: flex;
       justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .scheme-card-body {
@@ -345,6 +347,8 @@
       margin-bottom: 6px;
       display: flex;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px;
     }
 
     .free-sku-name {
@@ -389,6 +393,31 @@
 
     .free-sku-item.f-highlight .f-val {
       color: #15803d;
+    }
+
+    .exclusive-divider {
+      display: flex;
+      align-items: center;
+      margin: 12px 0;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #b45309;
+      text-transform: uppercase;
+    }
+
+    .exclusive-divider::before,
+    .exclusive-divider::after {
+      content: "";
+      flex: 1;
+      border-bottom: 1.5px dashed #fbd38d;
+    }
+
+    .exclusive-divider span {
+      padding: 2px 10px;
+      background: #fef3c7;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
     }
 
     .view-circular-box {
@@ -539,6 +568,9 @@
 
 <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
 <script>
+  // ==========================================
+  // CONFIGURATION: GITHUB REPOSITORY DETAILS
+  // ==========================================
   const GITHUB_REPO_OWNER = "binaykrishna"; 
   const GITHUB_REPO_NAME = "Servo-Net-Landing";
   const GITHUB_BRANCH = "main";
@@ -546,6 +578,7 @@
 
   let lubeData = [];
 
+  // 1. Fetch live circular from GitHub repository
   async function loadCentralCircular() {
     try {
       const response = await fetch(`./${CIRCULAR_FILENAME}?nocache=${Date.now()}`);
@@ -561,6 +594,7 @@
       console.warn("Could not fetch remote circular_data.json.", e);
     }
 
+    // Try offline persistent storage if available
     try {
       await initDB();
       const saved = await getFromDB("saved_lube_data");
@@ -574,6 +608,7 @@
     document.getElementById('productCountBadge').textContent = "Upload Price Circular";
   }
 
+  // --- IndexedDB Local Fallback Storage ---
   const DB_NAME = "ServoPricingStorage";
   const DB_VERSION = 1;
   let dbInstance = null;
@@ -619,6 +654,7 @@
     });
   }
 
+  // Restore session scheme attachments
   async function restoreSavedDoc() {
     try {
       await initDB();
@@ -663,6 +699,7 @@
     }
   }
 
+  // Push updated circular dataset to GitHub repository
   async function pushCircularToGitHub(parsedData, token) {
     const cleanToken = token.trim();
     const url = `https://api.github.com/repos/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}/contents/${CIRCULAR_FILENAME}`;
@@ -712,7 +749,7 @@
       } else {
         const errDetails = await putRes.json().catch(() => ({}));
         const message = errDetails.message || putRes.statusText;
-        alert(`GitHub Error (${putRes.status}): ${message}\n\nPlease verify that your token has "repo" permissions for repository: ${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}.`);
+        alert(`GitHub Error (${putRes.status}): ${message}\n\nPlease verify that your token has "repo" (or Contents: Read & Write) permissions for repository: ${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}.`);
         return false;
       }
     } catch (netErr) {
@@ -721,6 +758,7 @@
     }
   }
 
+  // --- Password Gate ---
   const AUTH_KEY = "011100";
   const authPriceUploadBtn = document.getElementById('authPriceUploadBtn');
   const authSchemeUploadBtn = document.getElementById('authSchemeUploadBtn');
@@ -836,6 +874,7 @@
     }
   });
 
+  // --- Date & EB Slab Calculation ---
   const today = new Date();
   const day = today.getDate();
   const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -855,6 +894,7 @@
   document.getElementById('currentDateDisplay').textContent = formattedDate;
   document.getElementById('currentEbDisplay').textContent = `₹ ${ebRate.toFixed(1)} / L`;
 
+  // --- Search Autocomplete UI ---
   const input = document.getElementById('productInput');
   const clearBtn = document.getElementById('clearBtn');
   const suggestionsBox = document.getElementById('suggestionsBox');
@@ -982,25 +1022,11 @@
     const basketCodes = [2909, 2914, 7584, 7705, 7727, 7849];
     const getBasketByPack = (size) => lubeData.filter(x => basketCodes.includes(x[9]) && Math.abs(x[1] - size) < 0.05);
 
-    // Free SKU Schemes
-    const mcoCodes = [62123, 62124, 62144, 62145, 62224, 62225];
-    if (mcoCodes.includes(prodCode)) {
-      const freeBoxHtml = renderFreeSkuBox(currentValues, "1 Can Free per 10 Cans");
-      schemeBox.innerHTML += `
-        <div class="scheme-card">
-          <div class="scheme-card-title">
-            <span>🎁 MCO Flagship Free SKU Offer (SDMS)</span>
-            <span class="scheme-highlight">1 CAN FREE / 10 CANS</span>
-          </div>
-          <div class="scheme-card-body">
-            Eligible on billing of every 10 cans: <strong>One Can FREE of same grade & pack</strong>. Select under 'Free Scheme' tab in SDMS billing.
-            ${freeBoxHtml}
-          </div>
-        </div>`;
-    }
-    
-     const mcoCodes = [62235, 62135];
-    if (mcoCodes.includes(prodCode)) {
+    // 1. MCO Flagship Free SKU Schemes
+    const mco10Codes = [62123, 62124, 62145, 62144, 62224, 62225];
+    const mco7Codes = [62235, 62135];
+
+    if (mco7Codes.includes(prodCode) || (upperName.includes('HYPERSPORT') && upperName.includes('HD') && upperName.includes('15W-50'))) {
       const freeBoxHtml = renderFreeSkuBox(currentValues, "1 Can Free per 7 Cans");
       schemeBox.innerHTML += `
         <div class="scheme-card">
@@ -1009,79 +1035,130 @@
             <span class="scheme-highlight">1 CAN FREE / 7 CANS</span>
           </div>
           <div class="scheme-card-body">
-            Eligible on billing of every 7 cans: <strong>One Can FREE of same grade & pack</strong>. Select under 'Free Scheme' tab in SDMS billing.
+            Eligible on billing of every 7 cans (1.2 L & 2.5 L Promo): <strong>One Can of same grade & pack FREE</strong>. Select under 'Free Scheme' tab in SDMS billing.
+            ${freeBoxHtml}
+          </div>
+        </div>`;
+    } else if (mco10Codes.includes(prodCode) || (upperName.includes('HYPERSPORT') && !upperName.includes('SCOOTER'))) {
+      const freeBoxHtml = renderFreeSkuBox(currentValues, "1 Can Free per 10 Cans");
+      schemeBox.innerHTML += `
+        <div class="scheme-card">
+          <div class="scheme-card-title">
+            <span>🎁 MCO Flagship Free SKU Offer (SDMS)</span>
+            <span class="scheme-highlight">1 CAN FREE / 10 CANS</span>
+          </div>
+          <div class="scheme-card-body">
+            Eligible on billing of every 10 cans: <strong>One Can of same grade & pack FREE</strong>. Select under 'Free Scheme' tab in SDMS billing.
             ${freeBoxHtml}
           </div>
         </div>`;
     }
 
+    // 2. PCMO Premium Free SKU Scheme (1 Can Free / 8 Cans of Same Grade & Pack)
     const pcmoCodes = [65113, 65201, 65202, 66201, 66224, 66204];
     if ((pcmoCodes.includes(prodCode) || upperName.includes('HYPERDRIVE')) && packSize >= 3.0) {
-      const best05 = getBestFreeSku(getBasketByPack(0.5));
-      const freeBoxHtml = renderFreeSkuBox(best05, "1 Can Free per Can");
+      const freeBoxHtml = renderFreeSkuBox(currentValues, "1 Can Free per 8 Cans");
       schemeBox.innerHTML += `
         <div class="scheme-card">
           <div class="scheme-card-title">
             <span>🎁 PCMO Premium Free SKU Offer (SDMS)</span>
-            <span class="scheme-highlight">1 FREE CAN (0.5 L/KG)</span>
+            <span class="scheme-highlight">1 CAN FREE / 8 CANS</span>
           </div>
           <div class="scheme-card-body">
-            Against purchase of every 1 can (3L & above): <strong>One Can of 0.5 Ltr/Kg FREE</strong> from eligible basket (Servo Kool Plus, Brake Fluid Super HD/DOT 4, Servo Grease MP 3, RR 3, or Long Life Grease).
+            Eligible on billing of every 8 cans (3L & above small packs): <strong>One Can of same grade & pack FREE</strong>. Select under 'Free Scheme' tab in SDMS billing.
             ${freeBoxHtml}
           </div>
         </div>`;
     }
 
+    // 3. CVO Hypertorq Series Free SKU Offers (Option 1: Same Grade/Pack OR Option 2: Free Basket)
     if (upperName.includes('HYPERTORQ')) {
-      let offerText = "";
-      let freeBoxHtml = "";
+      let option1Title = "";
+      let option1Text = "";
+      let option1BoxHtml = "";
+      let option2Text = "";
+      let option2BoxHtml = "";
+      let hasOption2 = false;
 
-      if (packSize >= 5.0 && packSize < 7.5) {
-        offerText = "One Can of 0.5 Ltr (Kg) FREE against purchase of every 1 can.";
+      if (Math.abs(packSize - 3.0) < 0.05) {
+        option1Title = "1 CAN FREE / 8 CANS";
+        option1Text = "<strong>Option 1 (Same Grade & Pack):</strong> One can of same grade & pack FREE against billing of every 8 cans.";
+        option1BoxHtml = renderFreeSkuBox(currentValues, "1 Can Free per 8 Cans");
+      } else if (Math.abs(packSize - 5.0) < 0.05) {
+        option1Title = "1 CAN / 8 CANS OR BASKET";
+        option1Text = "<strong>Option 1 (Same Grade & Pack):</strong> One can of same grade & pack FREE against billing of every 8 cans.";
+        option1BoxHtml = renderFreeSkuBox(currentValues, "1 Can Free per 8 Cans");
+
+        hasOption2 = true;
+        option2Text = "<strong>Option 2 (Free Grades Basket):</strong> One Can of 0.5 Ltr (Kg) FREE against purchase of every 1 can. Eligible Basket: Brake Fluid Super HD (2909), DOT 4 (2914), Kool Plus (7584), Grease MP 3 (7705), Gem RR 3 (7727), or Long Life Grease (7849).";
         const best05 = getBestFreeSku(getBasketByPack(0.5));
-        freeBoxHtml = renderFreeSkuBox(best05, "1 Can (0.5 L/Kg)");
+        option2BoxHtml = renderFreeSkuBox(best05, "1 Can of 0.5 L/Kg per Can");
       } else if (packSize >= 7.5 && packSize <= 10.0) {
-        offerText = "Two Cans of 0.5 Ltr (Kg) OR One Can of 1 Ltr (Kg) FREE against purchase of 1 bucket.";
+        option1Title = "1 BUCKET / 5 BUCKETS OR BASKET";
+        option1Text = "<strong>Option 1 (Same Grade & Pack):</strong> One bucket of same grade & pack FREE against billing of every 5 buckets.";
+        option1BoxHtml = renderFreeSkuBox(currentValues, "1 Bucket Free per 5 Buckets");
+
+        hasOption2 = true;
+        option2Text = "<strong>Option 2 (Free Grades Basket):</strong> Two Cans of 0.5 Ltr (Kg) OR One Can of 1 Ltr (Kg) FREE against purchase of 1 bucket. Eligible Basket: Brake Fluid Super HD (2909), DOT 4 (2914), Kool Plus (7584), Grease MP 3 (7705), Gem RR 3 (7727), or Long Life Grease (7849).";
         const best05 = getBestFreeSku(getBasketByPack(0.5));
         const best10 = getBestFreeSku(getBasketByPack(1.0));
         const val05Total = best05 ? best05.netLanding * 2 : 0;
         const val10Total = best10 ? best10.netLanding : 0;
 
         if (val05Total >= val10Total && best05) {
-          freeBoxHtml = renderFreeSkuBox(best05, "2 Cans of 0.5 L/Kg");
+          option2BoxHtml = renderFreeSkuBox(best05, "2 Cans of 0.5 L/Kg per Bucket");
         } else if (best10) {
-          freeBoxHtml = renderFreeSkuBox(best10, "1 Can of 1 L/Kg");
+          option2BoxHtml = renderFreeSkuBox(best10, "1 Can of 1 L/Kg per Bucket");
         }
       } else if (packSize >= 15.0) {
-        offerText = "Two Cans of 1 Ltr (Kg) OR One Can of 2 Ltr (Kg) FREE against purchase of 1 bucket.";
+        option1Title = "1 BUCKET / 5 BUCKETS OR BASKET";
+        option1Text = "<strong>Option 1 (Same Grade & Pack):</strong> One bucket of same grade & pack FREE against billing of every 5 buckets (15L, 18L & 20L).";
+        option1BoxHtml = renderFreeSkuBox(currentValues, "1 Bucket Free per 5 Buckets");
+
+        hasOption2 = true;
+        option2Text = "<strong>Option 2 (Free Grades Basket):</strong> Two Cans of 1 Ltr (Kg) OR One Can of 2 Ltr (Kg) FREE against purchase of 1 bucket. Eligible Basket: Brake Fluid Super HD (2909), DOT 4 (2914), Kool Plus (7584), Grease MP 3 (7705), Gem RR 3 (7727), or Long Life Grease (7849).";
         const best10 = getBestFreeSku(getBasketByPack(1.0));
         const best20 = getBestFreeSku(getBasketByPack(2.0));
         const val10Total = best10 ? best10.netLanding * 2 : 0;
         const val20Total = best20 ? best20.netLanding : 0;
 
         if (val10Total >= val20Total && best10) {
-          freeBoxHtml = renderFreeSkuBox(best10, "2 Cans of 1 L/Kg");
+          option2BoxHtml = renderFreeSkuBox(best10, "2 Cans of 1 L/Kg per Bucket");
         } else if (best20) {
-          freeBoxHtml = renderFreeSkuBox(best20, "1 Can of 2 L/Kg");
+          option2BoxHtml = renderFreeSkuBox(best20, "1 Can of 2 L/Kg per Bucket");
         }
       } else {
-        offerText = "Eligible for Hypertorq secondary free basket schemes on qualifying pack sizes (5L+).";
+        option1Title = "HYPERTORQ FREE SCHEME";
+        option1Text = "Eligible on qualifying packs: 3L & 5L (1 Free / 8 Cans) or 7.5L–20L Buckets (1 Free / 5 Buckets OR Free Basket Cans).";
       }
+
+      const option2SectionHtml = hasOption2 ? `
+        <div class="exclusive-divider">
+          <span>— OR (Mutually Exclusive Free Offer) —</span>
+        </div>
+        <div>
+          ${option2Text}
+          ${option2BoxHtml}
+        </div>
+      ` : '';
 
       schemeBox.innerHTML += `
         <div class="scheme-card">
           <div class="scheme-card-title">
             <span>🎁 CVO Premium Free SKU Offer (SDMS)</span>
-            <span class="scheme-highlight">FREE BASKET CAN(S)</span>
+            <span class="scheme-highlight">${option1Title}</span>
           </div>
           <div class="scheme-card-body">
-            ${offerText} Eligible Basket: Brake Fluid Super HD/DOT 4, Servo Gem RR 3, Long Life Grease, Kool Plus, or MP 3.
-            ${freeBoxHtml}
+            <div>
+              ${option1Text}
+              ${option1BoxHtml}
+            </div>
+            ${option2SectionHtml}
           </div>
         </div>`;
     }
 
-    // Categorization & Rebates
+    // 4. Mass Grade Rebate
     if (cat === 'MASS') {
       schemeBox.innerHTML += `
         <div class="scheme-card">
@@ -1102,6 +1179,7 @@
         </div>`;
     }
 
+    // 5. Categorization of Stockists
     if (cat === 'PREMIUM' || cat === 'ASPIRATIONAL') {
       schemeBox.innerHTML += `
         <div class="scheme-card">
@@ -1119,7 +1197,7 @@
         </div>`;
     }
 
-    // Volume & Reseller Performance Incentives
+    // 6. Primary Volume & Bazaar RPI Incentives (RO Festival Bonanza Removed)
     schemeBox.innerHTML += `
       <div class="scheme-card">
         <div class="scheme-card-title">
@@ -1140,7 +1218,7 @@
           <span class="scheme-highlight">₹ 3.00 - ₹ 3.50 / L</span>
         </div>
         <div class="scheme-card-body">
-          <strong>Applicable for Bazaar Retailers:</strong> Volume/growth linked reward on Bazaar counters (cap: 3,000 Litres/quarter; excludes Hydrashakti 68). Settled via SDMS.
+          <strong>Applicable exclusively for Bazaar Retailers:</strong> Volume/growth linked reward on Bazaar counters (cap: 3,000 Litres/quarter; excludes Hydrashakti 68). Settled via SDMS.
         </div>
       </div>`;
 
